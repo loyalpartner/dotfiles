@@ -16,6 +16,7 @@ cwd_name=$(basename "$PWD")
 tmux_pane=""
 tmux_label=""
 tmux_client=""
+tmux_name=""
 if [ -n "${TMUX-}" ]; then
   tmux_pane=${TMUX_PANE:-$(tmux display-message -p '#{pane_id}' 2>/dev/null || true)}
   tmux_label=$(tmux display-message -p '#{session_name}:#{window_index}' 2>/dev/null || true)
@@ -24,10 +25,21 @@ if [ -n "${TMUX-}" ]; then
   # there is no way to infer the origin afterwards - focus at click time is a
   # bad guess, since the click usually happens from some other window.
   tmux_client=$(tmux display-message -p '#{client_tty}' 2>/dev/null || true)
+  # The session name Claude sets (what /rename writes), reaching tmux as the
+  # pane title. Terminals default that title to the hostname and Claude's own
+  # default is generic, so neither counts as a name worth showing.
+  tmux_name=$(tmux display-message -p '#{pane_title}' 2>/dev/null || true)
+  # Drop the leading activity marker Claude prefixes, whatever glyph it uses.
+  [[ $tmux_name =~ ^[^[:alnum:][:space:]][[:space:]](.+)$ ]] && tmux_name=${BASH_REMATCH[1]}
+  case "$tmux_name" in
+    "$(uname -n)" | "Claude Code" | claude | zsh | bash | "") tmux_name="" ;;
+  esac
 fi
 
-title="Claude 完成任务"
-body="$cwd_name${sid:+ · 会话 ${sid:0:8}}${tmux_label:+ [$tmux_label]}"
+# Session name leads - it is the one part the user chose. The uuid is dropped:
+# unreadable, and the pane id already identifies the session for the click.
+title="Claude 完成任务${tmux_name:+ · $tmux_name}"
+body="${tmux_label:+$tmux_label · }$cwd_name"
 
 # BEL to the controlling terminal: lets tmux flag the window (monitor-bell)
 # even if the user isn't looking at this pane right now.
