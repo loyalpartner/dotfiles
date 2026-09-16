@@ -18,7 +18,6 @@ LINKS=(
     "configs/waybar:$CONFIG_HOME/waybar"
     "configs/zsh:$CONFIG_HOME/zsh"
     "tmux.conf:$HOME/.tmux.conf"
-    "configs/claude/hooks:$HOME/.claude/hooks"
     "configs/zsh/zshrc.zsh:$HOME/.zshrc"
     "configs/vim/vimrc:$HOME/.vimrc"
 )
