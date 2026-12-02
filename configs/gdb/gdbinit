@@ -104,6 +104,14 @@ end
 # source ~/dotfiles/configs/gdb/editor_manager.py   # vim integration
 # source ~/dotfiles/configs/gdb/qt5.gdb             # Qt5 pretty-printers
 
+# pwndbg(官方包)。★gdb-mcp 用 `commands ... continue` 自动化时会报 DEADLOCK,
+# 那种场景额外加一句:`set gdb-workaround-stop-event enabled`。
+python
+from os.path import exists
+if exists('/usr/share/pwndbg/gdbinit.py'):
+    gdb.execute('source /usr/share/pwndbg/gdbinit.py')
+end
+
 #######################
 #  Local Override     #
 #######################
