@@ -82,6 +82,11 @@ alias wore="vim ~/.work.sh"
 alias incl="incus list"
 alias incrl="incus remote list"
 alias incrs="incus remote switch"
+alias ince='incus exec $(
+  incus list --all-projects --format json |
+  jq -r ".[] | \"--project \" + .project + \" \" + .name" |
+  fzf --prompt="Select container: "
+  ) bash'
 
 alias claude2="google-chrome-stable --app=https://claude.ai/chat"
 
