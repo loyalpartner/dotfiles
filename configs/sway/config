@@ -57,7 +57,7 @@ workspace_auto_back_and_forth yes
 input type:keyboard {
     xkb_layout us,us
     xkb_variant dvorak,
-    xkb_options altwin:swap_alt_win,caps:ctrl_modifier,grp:alt_space_toggle
+    xkb_options altwin:swap_alt_win,caps:ctrl_modifier,grp:win_space_toggle
     repeat_delay 200
     repeat_rate 30
 }
@@ -90,6 +90,19 @@ output {
   "JZM JZM27DC 0x30305153" {
     resolution 2560x1440@60Hz
     position 1440 1280
+  }
+
+  # 左屏（竖屏）
+  "Xiaomi Corporation Redmi 27 NQS 3411100032925" {
+    resolution 2560x1440
+    transform 90
+    pos 0 0
+  }
+
+  # 右屏（横屏，与左屏竖直居中对齐）
+  "Xiaomi Corporation Redmi 27 NQS 3411100032301" {
+    resolution 2560x1440
+    pos 1440 560
   }
 }
 
@@ -139,7 +152,6 @@ bindsym {
     $mod+e layout toggle split
     $mod+f fullscreen
     $mod+Shift+space floating toggle
-    $mod+space focus mode_toggle
     $mod+a focus parent
 }
 
@@ -299,6 +311,12 @@ for_window [class="(Slack)"] {
 
 # --- Autostart ---
 
+# 把 Wayland 会话环境导入 systemd --user, 让 user service 能连上显示会话
+exec systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
+
+# sway 1.10+/wlroots 0.19+ 不再内置 XWayland, 需要外部 xwayland-satellite 起 :0
+exec xwayland-satellite :0
+
 exec fcitx5 -d --replace
 exec_always {
     wl-paste -t text --watch clipman store --max-items=1000
@@ -319,3 +337,14 @@ bar {
 # Machine-specific overrides
 include $HOME/.sway.config
 include /etc/sway/config.d/*
+
+# --- Moonlight 串流：快捷键透传 ---
+# 允许应用申请 zwp_keyboard_shortcuts_inhibit，把 $mod 让给远端 Hyprland。
+# 需配合 Moonlight 里 Settings → Input → Capture system keyboard shortcuts。
+seat seat0 shortcuts_inhibitor enable
+for_window [app_id="com.moonlight_stream.Moonlight"] shortcuts_inhibitor enable
+
+# 逃生键：抑制生效时，只有 --inhibited 标记的绑定仍归 sway。
+# 不留逃生键 = 串流全屏后本地 sway 快捷键全废。
+bindsym --inhibited Ctrl+Alt+Escape seat seat0 shortcuts_inhibitor toggle
+bindsym --inhibited Ctrl+Alt+Shift+f fullscreen toggle
